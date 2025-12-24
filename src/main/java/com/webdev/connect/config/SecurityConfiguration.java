@@ -45,7 +45,7 @@ public class SecurityConfiguration {
                         ).permitAll()
 
                         // Allow your auth APIs
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/auth/**").permitAll()
 
                         // Everything else requires authentication
                         .anyRequest().authenticated()

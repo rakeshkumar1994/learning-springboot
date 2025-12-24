@@ -44,8 +44,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // 🔥 Skip JWT validation for login/register endpoints
         String path = request.getServletPath();
         System.out.println("Login endpoint reached doFilterInternal");
+        System.out.println(path);
 
-        if (path.startsWith("/api/auth")) {
+        if (path.startsWith("/auth")) {
             System.out.println("Login endpoint reached doFilterInternal path");
             filterChain.doFilter(request, response);
             return;

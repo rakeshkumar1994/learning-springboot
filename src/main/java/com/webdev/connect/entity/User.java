@@ -1,5 +1,6 @@
 package com.webdev.connect.entity;
 
+import com.webdev.connect.project.entity.Project;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -8,7 +9,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.sql.Date;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -21,7 +23,7 @@ import java.util.List;
 public class User implements UserDetails {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // ✅ Use IDENTITY for auto-increment PK
     @Schema(
             description = "Unique identifier of the user",
             example = "101"
@@ -68,17 +70,20 @@ public class User implements UserDetails {
     @Column(updatable = false, name = "created_at")
     @Schema(
             description = "Timestamp when the user account was created",
-            example = "2025-01-15"
+            example = "2025-01-15T10:15:30"
     )
-    private Date createdAt;
+    private LocalDateTime createdAt; // ✅ Use LocalDateTime instead of java.sql.Date
 
     @UpdateTimestamp
     @Column(name = "updated_at")
     @Schema(
             description = "Timestamp when the user account was last updated",
-            example = "2025-02-10"
+            example = "2025-02-10T14:45:00"
     )
-    private Date updatedAt;
+    private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Project> projects = new ArrayList<>();
 
     // Authorities
     @Override
@@ -86,7 +91,7 @@ public class User implements UserDetails {
         return List.of(new SimpleGrantedAuthority(role));
     }
 
-    // Spring Security uses this as the username field
+    // Spring Security uses this as the username field (we use email for login)
     @Override
     public String getUsername() {
         return email;
@@ -123,9 +128,12 @@ public class User implements UserDetails {
 
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
 
-    public Date getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    public Date getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(Date updatedAt) { this.updatedAt = updatedAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+
+    public List<Project> getProjects() { return projects; }
+    public void setProjects(List<Project> projects) { this.projects = projects; }
 }
